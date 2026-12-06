@@ -1,0 +1,43 @@
+<div class="app">
+  <h1>Список задач</h1>
+
+  <form class="todo-form" (ngSubmit)="add()">
+    <input type="text" name="text" [(ngModel)]="newText" placeholder="Новая задача..." />
+    <select name="status" [(ngModel)]="newStatus">
+      <option value="active">Невыполненная</option>
+      <option value="done">Выполненная</option>
+    </select>
+    <button type="submit">Добавить</button>
+  </form>
+
+  <div class="stats" *ngIf="stats$ | async as stats">
+    Всего: <b>{{ stats.total }}</b> · Осталось: <b>{{ stats.active }}</b> · Выполнено:
+    <b>{{ stats.done }}</b>
+  </div>
+
+  <div class="controls">
+    <div class="filter-checkboxes">
+      <label *ngFor="let opt of filterOptions">
+        <input type="checkbox" [checked]="isFilterOn(opt.key)" (change)="toggleFilter(opt.key)" />
+        {{ opt.label }}
+      </label>
+    </div>
+
+    <select [ngModel]="sort$ | async" (ngModelChange)="setSort($event)">
+      <option *ngFor="let opt of sortOptions" [value]="opt.key">{{ opt.label }}</option>
+    </select>
+  </div>
+
+  <ng-container *ngIf="visible$ | async as todos">
+    <ul class="todo-list" *ngIf="todos.length > 0; else empty">
+      <li *ngFor="let todo of todos; trackBy: trackById" class="todo" [class.done]="todo.done">
+        <input type="checkbox" [checked]="todo.done" (change)="toggle(todo.id)" />
+        <span class="text">{{ todo.text }}</span>
+        <button class="delete" type="button" (click)="remove(todo.id)">✕</button>
+      </li>
+    </ul>
+    <ng-template #empty>
+      <p class="empty">Задач нет</p>
+    </ng-template>
+  </ng-container>
+</div>
